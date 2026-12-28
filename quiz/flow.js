@@ -7,7 +7,9 @@ const courseTitles=Object.freeze({GHB:'Get Him Back',RS:'Reignite the Spark',MS:
 const handoffKey='next-move-preview-handoff-v1';
 const storageKey='next-move-quiz-v15';
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-let timers=new Set(), frames=new Set(), locked=false, epoch=0, loader=null;
+let timers=new Set(), frames=new Set(), locked=false, epoch=0, loader=null, navigationUntil=0;
+// Keep the guard across renders: a second tap may hit the new screen's button.
+const navigationGuard=()=>performance.now()<navigationUntil;
 const later=(fn,ms)=>{const g=epoch,t=setTimeout(()=>{timers.delete(t);if(g===epoch)fn()},ms);timers.add(t);return t};
 const nextFrame=fn=>{const g=epoch,x=requestAnimationFrame(ts=>{frames.delete(x);if(g===epoch)fn(ts)});frames.add(x);return x};
 function clean(){epoch++;for(const t of timers)clearTimeout(t);for(const f of frames)cancelAnimationFrame(f);timers.clear();frames.clear();locked=false;loader=null;document.querySelectorAll(".confetti").forEach(n=>n.remove())}
@@ -51,7 +53,7 @@ function restore(){try{
  }catch{answers={};current='1';route='A';scratch=false;try{localStorage.removeItem(storageKey)}catch{}}}
 function clearSaved(){try{localStorage.removeItem(storageKey)}catch{}}
 function event(name,extra={}){const e={event:name,route,...extra};window.dataLayer=window.dataLayer||[];window.dataLayer.push(e);console.info('[Next Move demo]',e)}
-function go(id,direction='right'){clean();current=id;loaderStep=0;render(direction);persist();window.scrollTo({top:0,behavior:'instant'});event('screen_view',{screen:current})}
+function go(id,direction='right'){clean();navigationUntil=performance.now()+450;current=id;loaderStep=0;render(direction);persist();window.scrollTo({top:0,behavior:'instant'});event('screen_view',{screen:current})}
 function move(delta){const seq=sequence(route,answers),i=seq.indexOf(current);if(seq[i+delta])go(seq[i+delta],delta<0?'left':'right')}
 function accept(v){const id=current,old=route;answers[id]=v;route=pickRoute(answers);
  if(['3','4','5'].includes(id)&&old!==route){for(const k of Object.keys(answers)){if(Object.hasOwn(FRAMES,k)&&!ROUTES[route].includes(k))delete answers[k]}}
@@ -125,13 +127,16 @@ function setupLoader(screen){
  const body=screen.querySelector('.body'),sheet=screen.querySelector('.sheet-bg'),questions=[30,60,85],reviews=SOCIAL_PROOF.reviews[route],car=el('div','rev-car'),dots=el('div','rev-dots');
  reviews.forEach((r,i)=>{const card=el('article','rev'+(i===0?' on':'')),head=el('div','rv-head'),av=el('div','rv-av c'+i,r.name[0]),meta=el('div');meta.append(el('b','',r.name+', '+r.age),el('span','stars sm','★★★★★'));head.append(av,meta);card.append(head,el('p','',r.text),demoLabel('Fictional demo review'));car.append(card);dots.append(el('i',i===0?'on':''))});
  car.append(dots);sheet.before(car);
+ // A fixed descendant of the animated screen uses that screen as its containing block.
+ // Mount the sheet on the stable stage instead so its bottom follows the viewport.
+ sheet.classList.add('loader-overlay');stage.append(sheet);
  let pct=0,threshold=0,review=0,elapsed=0,last=performance.now(),paused=false;
  loader={answer(v){if(!paused)return;const pctKey=questions[threshold];answers['42_'+pctKey]=v;event('answer',{screen:'42_'+pctKey,value:v});persist();threshold++;paused=false;sheet.classList.remove('show');sheet.setAttribute('aria-hidden','true');last=performance.now();nextFrame(tick)}};
  function draw(v){const f=screen.querySelector('.ring-fg');f.style.strokeDashoffset=String(439.822971502571*(1-v/100));textAt(screen,'.ring-pct',Math.floor(v)+'%');screen.querySelectorAll('.lsteps li').forEach((li,i)=>li.classList.toggle('done',v>=[33,66,100][i]))}
  function tick(ts){let dt=Math.min(150, Math.max(0,ts-last));last=ts;pct=Math.min(100,pct+dt*100/18000);elapsed+=dt;const cap=questions[threshold]||100;
   if(elapsed>=5500){elapsed-=5500;review=(review+1)%reviews.length;car.querySelectorAll('.rev').forEach((n,i)=>n.classList.toggle('on',i===review));dots.querySelectorAll('i').forEach((n,i)=>n.classList.toggle('on',i===review))}
   if(pct>=cap){pct=cap;draw(pct);if(cap===100){later(()=>go('43'),600);return}
-   paused=true;textAt(sheet,'.sheet-pre','To move forward, please specify');textAt(sheet,'.sheet-q',LOADER_Q[cap]);sheet.setAttribute('aria-hidden','false');sheet.classList.add('show');nextFrame(()=>sheet.querySelector('button').focus());return}
+   paused=true;textAt(sheet,'.sheet-pre','To move forward, please specify');textAt(sheet,'.sheet-q',LOADER_Q[cap]);sheet.setAttribute('aria-hidden','false');sheet.classList.add('show');nextFrame(()=>sheet.querySelector('button').focus({preventScroll:true}));return}
   draw(pct);nextFrame(tick)}
  sheet.setAttribute('aria-hidden','true');draw(0);nextFrame(tick)
 }
@@ -149,7 +154,7 @@ function setupInputs(screen,inp,prior){
   for(const d of domains.filter(x=>x.startsWith(typed)&&x!==typed)){const li=el('li'),b=el('button','quiz-suggestion',local+'@'+d);b.type='button';li.setAttribute('role','option');li.append(b);sug.append(li);b.addEventListener('pointerdown',()=>choosing=true);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{choosing=false;inp.value=b.textContent;sug.classList.remove('show');update(false);inp.focus()})}sug.classList.toggle('show',!!sug.children.length)
  }
  function update(show=true){const val=inp.value.trim();cta.disabled=isEmail?!emailValid(val):!val;if(isEmail&&field.classList.contains('bad')&&emailValid(val))field.classList.remove('bad');answers[id]=val;persist();if(show&&isEmail)suggest()}
- inp.addEventListener('input',()=>update());inp.addEventListener('blur',()=>{if(isEmail){if(!choosing&&!emailValid(inp.value.trim()))field.classList.add('bad');if(!choosing)later(()=>sug.classList.remove('show'),140)}});inp.addEventListener('keydown',e=>{if(e.key==='Escape'&&sug)sug.classList.remove('show');if(e.key==='Enter'&&!cta.disabled){e.preventDefault();accept(isEmail?inp.value.trim():capitalize(inp.value.trim()))}});update(false);
+ inp.addEventListener('input',()=>update());inp.addEventListener('blur',()=>{if(isEmail){if(!choosing&&!emailValid(inp.value.trim()))field.classList.add('bad');if(!choosing)later(()=>sug.classList.remove('show'),140)}});inp.addEventListener('keydown',e=>{if(e.key==='Escape'&&sug)sug.classList.remove('show');if(e.key==='Enter'&&!cta.disabled){e.preventDefault();if(e.repeat||navigationGuard()||locked)return;accept(isEmail?inp.value.trim():capitalize(inp.value.trim()))}});update(false);
  inp.insertAdjacentElement('afterend',note(isEmail?'Preview: use a sample email. No email is sent.':'Preview: you can use a made-up name.'));
  if(isEmail){const cb=screen.querySelector('input[type=checkbox]');cb.checked=answers['43_optin']===true;cb.addEventListener('change',()=>{answers['43_optin']=cb.checked;persist()});const bonus=el('div','bonus');bonus.append(el('span','bonus-ic','🎁'),el('div',''));const info=bonus.lastChild;info.append(el('b','','BONUS: '),document.createTextNode('"7 texts that make him reply" '),el('small','','(PDF · demo offer)'));screen.querySelector('.chk').after(bonus);const join=screen.querySelector('.join');join.append(el('span','','Join '+SOCIAL_PROOF.womenCount+' women'));join.after(el('p','fine center','🔒 We respect your privacy. No spam.'),demoLabel())}
 }
@@ -207,7 +212,7 @@ function finish(){
  clearSaved();answers={};window.location.assign('../?from=quiz#today');
 }
 stage.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||b.disabled||locked)return;
+ const b=e.target.closest('button');if(!b||b.disabled||locked||navigationGuard())return;
  if(b.classList.contains('quiz-suggestion'))return;
  if(b.classList.contains('qh-back')){move(-1);return}
  if(current==='48'&&b.dataset.act==='buy'){finish();return}

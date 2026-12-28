@@ -45,9 +45,12 @@
 @keyframes quiz-appear{to{opacity:1}}
 .s-41 .ch-bubble{position:absolute;top:9px;right:9px;max-width:95%;margin:0;transform:none!important;text-align:left}
 .s-41 .timeline li{grid-template-columns:14px 65px minmax(0,1fr);gap:8px}
-.s-42 .sheet-bg{position:fixed;border-radius:0;display:flex;pointer-events:none;max-width:440px;margin-inline:auto}
-.s-42 .sheet-bg:not(.show){display:flex;visibility:hidden}
-.s-42 .sheet-bg.show{visibility:visible;pointer-events:auto}
+.customer-stage .loader-overlay{position:fixed;inset:0 0 auto; height:100vh;height:100dvh;border-radius:0;display:flex;pointer-events:none;max-width:440px;margin-inline:auto;overflow:hidden}
+.customer-stage .loader-overlay:not(.show){visibility:hidden}
+.customer-stage .loader-overlay.show{visibility:visible;pointer-events:auto}
+.customer-stage .loader-overlay .sheet{background:var(--paper,#fffdf9);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:26px 20px calc(24px + var(--safe-b))}
+.customer-stage .loader-overlay .yn-btn{min-height:64px;background:#fffcf8}
+@media(max-height:600px){.customer-stage .loader-overlay .sheet{padding:18px 20px calc(20px + var(--safe-b))}.customer-stage .loader-overlay .sheet-q{margin-bottom:14px;font-size:19px}}
 .s-42 .rev-dots{display:flex;bottom:2px}
 .s-42 .rev-car{min-height:218px}
 .s-42 .rev .quiz-demo-label{padding:4px;margin:7px 0 0}
