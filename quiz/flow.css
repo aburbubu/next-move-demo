@@ -1,0 +1,16 @@
+/* The original quiz frame design is unchanged; only the preview shell and handoff are new. */
+.customer-preview{background:#f2e9ee;min-height:100dvh}
+.preview-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:440px;margin:auto;padding:9px 16px;font-size:.75rem;color:#5b2544;background:#f6eaf0}
+.preview-bar button{text-decoration:underline;min-height:32px;color:inherit;font-weight:650}
+.customer-stage{background:#fffdf9;max-width:440px;margin:0 auto;min-height:calc(100dvh - 50px)}
+.customer-stage .stage,.customer-stage .screen{min-height:calc(100dvh - 50px)}
+.customer-stage .paywall-frame{border-radius:0;overflow:visible}
+.customer-stage button:focus-visible,.customer-stage a:focus-visible,.preview-bar button:focus-visible{outline:3px solid #a42a55;outline-offset:3px}
+.flow-message{margin:0;padding:12px 20px;color:#5b2544}
+.flow-message:empty{display:none}
+.flow-demo{font-size:.85rem;color:#5b2544;padding:12px 14px;border-radius:10px;background:#ede3f4;margin:12px 0}
+.customer-stage .t-checkout .payform{opacity:.6}
+.customer-stage .t-checkout .cta[aria-disabled=false]{opacity:1;cursor:pointer}
+@media(min-width:560px){.customer-stage{box-shadow:0 2px 30px #5b25441a}.preview-bar{border-radius:12px 12px 0 0;margin-top:18px}.customer-stage .stage,.customer-stage .screen{min-height:calc(100dvh - 68px)}}
+.customer-stage .pf-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.customer-stage .payform label,.customer-stage .payform input{min-width:0;width:100%}
