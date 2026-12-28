@@ -14,3 +14,58 @@
 @media(min-width:560px){.customer-stage{box-shadow:0 2px 30px #5b25441a}.preview-bar{border-radius:12px 12px 0 0;margin-top:18px}.customer-stage .stage,.customer-stage .screen{min-height:calc(100dvh - 68px)}}
 .customer-stage .pf-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .customer-stage .payform label,.customer-stage .payform input{min-width:0;width:100%}
+
+/* Quiz 1–46 only; existing paywall and checkout styling remains unchanged. */
+.quiz-demo-label{margin:7px 0;font-size:11px;line-height:1.35;color:#66545b;text-align:center;border:1px solid #ded0d9;border-radius:7px;background:#f8f0f4;padding:5px 8px}
+.s-2 .sp-num{color:var(--wine,#5b2544);font-variant-numeric:tabular-nums;margin:0}
+.s-2 .sp-sub{font-size:14px;line-height:1.3}
+.s-2 .photo.tall{height:clamp(100px,calc(100dvh - 500px),240px);flex:none}
+.s-2 .quote-card{margin:0 0 7px;padding:10px 12px;font-size:13px;line-height:1.35}
+.s-2 .research-badge{padding:7px 10px;text-align:center;justify-content:center}
+.s-2 .research-badge p{margin:0;font-size:11px}
+.s-2 .rating-row{margin:5px 0 7px}
+.s-2 .cta-bar{padding-top:6px}
+.s-2 .quiz-demo-label{font-size:10px;margin:5px 0;padding:4px}
+.s-2 .logo-h{height:44px}
+.s-2 .sp-hero{margin-bottom:8px}
+.quiz-universities{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;color:#655d61;font-size:13px;margin:3px 0 10px}
+.s-37 .research-strip{padding-bottom:7px}
+.s-39 .gauge-card .gauge-ptr span{opacity:0;transform:translateX(-75%)}
+.s-39 .gauge-card.go .gauge-ptr span{opacity:1}
+.s-39 .metric-note{margin-top:0}
+.s-39 .profile-result{margin:14px 0 4px}
+.s-40 .ba2-tag{max-width:calc(100% - 20px);white-space:nowrap;font-size:10px}
+.s-40 .ba2-now,.s-40 .ba2-after{min-width:0;padding:10px 8px}
+.s-41 .chart-card{padding-top:38px}
+.s-41 .ch-line{stroke-dasharray:400;stroke-dashoffset:400}
+.s-41 .chart-card.drawn .ch-line{animation:quiz-line 1.5s ease-out forwards}
+@keyframes quiz-line{to{stroke-dashoffset:0}}
+.s-41 .chart-card .ch-pt,.s-41 .chart-card .ch-fill,.s-41 .chart-card .ch-bubble,.s-41 .chart-card .ch-lab{opacity:0}
+.s-41 .chart-card.drawn .ch-pt,.s-41 .chart-card.drawn .ch-fill,.s-41 .chart-card.drawn .ch-bubble,.s-41 .chart-card.drawn .ch-lab{animation:quiz-appear .35s 1.5s ease-out both}
+@keyframes quiz-appear{to{opacity:1}}
+.s-41 .ch-bubble{position:absolute;top:9px;right:9px;max-width:95%;margin:0;transform:none!important;text-align:left}
+.s-41 .timeline li{grid-template-columns:14px 65px minmax(0,1fr);gap:8px}
+.s-42 .sheet-bg{position:fixed;border-radius:0;display:flex;pointer-events:none;max-width:440px;margin-inline:auto}
+.s-42 .sheet-bg:not(.show){display:flex;visibility:hidden}
+.s-42 .sheet-bg.show{visibility:visible;pointer-events:auto}
+.s-42 .rev-dots{display:flex;bottom:2px}
+.s-42 .rev-car{min-height:218px}
+.s-42 .rev .quiz-demo-label{padding:4px;margin:7px 0 0}
+.s-42 .ring-fg{transition:none}
+.s-43 .suggest{z-index:30;max-height:235px;overflow:auto}
+.s-43 .suggest li{padding:0}
+.s-43 .quiz-suggestion{display:block;width:100%;text-align:left;padding:9px 12px}
+.s-43 .bonus{margin:6px 0 14px}
+.s-46 .scratch-cv{touch-action:none;border-radius:18px}
+.s-46 .scratch-cv:focus-visible{outline:3px solid #a42a55;outline-offset:-4px}
+@media(max-width:390px) and (max-height:720px){
+ .s-2 .photo.tall{height:125px}
+ .s-2 .sp-num{font-size:27px}
+ .s-2 .sp-sub{font-size:13px}
+ .s-2 .quote-card{font-size:12px}
+ .s-2 .cta-bar{padding-bottom:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .s-41 .chart-card.drawn .ch-line{stroke-dashoffset:0;animation:none}
+ .s-41 .chart-card.drawn .ch-pt,.s-41 .chart-card.drawn .ch-fill,.s-41 .chart-card.drawn .ch-bubble,.s-41 .chart-card.drawn .ch-lab{opacity:1;animation:none}
+}
